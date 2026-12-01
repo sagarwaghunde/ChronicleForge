@@ -69,14 +69,14 @@ def test_sqlite_campaign_and_lore_persist_across_restarts(tmp_path: Path) -> Non
 def test_pii_redactor_scrubs_all_sensitive_patterns() -> None:
     redactor = PIIRedactor(use_cloud_dlp=False)
     sample = (
-        "Email alex.rivera@example.com, call 555-019-2834, SSN 123-45-6789, "
+        "Email firstname.lastname@example.com, call 111-111-1111, SSN 123-45-6789, "
         "card 4532-0151-1283-0366, IP 192.168.1.42, at 742 Evergreen Terrace Street."
     )
     res = redactor.redact_text(sample)
     assert res.had_pii
     for leaked in (
-        "alex.rivera@example.com",
-        "555-019-2834",
+        "firstname.lastname@example.com",
+        "111-111-1111",
         "123-45-6789",
         "4532-0151-1283-0366",
         "192.168.1.42",
@@ -117,7 +117,7 @@ async def test_pii_plugin_and_safety_plugin_session_poisoning_defense() -> None:
         role="user",
         parts=[
             types.Part.from_text(
-                text="Email me at sam@example.com — I check the vault door."
+                text="Email me at firstname.lastname@example.com — I check the vault door."
             )
         ],
     )
@@ -126,7 +126,7 @@ async def test_pii_plugin_and_safety_plugin_session_poisoning_defense() -> None:
         user_message=msg,
     )
     assert scrubbed is not None
-    assert "sam@example.com" not in (scrubbed.parts[0].text or "")
+    assert "firstname.lastname@example.com" not in (scrubbed.parts[0].text or "")
     assert "EMAIL_ADDRESS" in session.state["last_pii_redacted_types"]
 
     # 2. Safety plugin blocks jailbreak & halts run before model execution.
@@ -223,7 +223,10 @@ async def test_observability_plugin_emits_paired_json_logs_and_otel_spans() -> N
     await plugin.before_agent_callback(agent=agent, callback_context=cb_ctx)  # type: ignore[arg-type]
     await plugin.before_tool_callback(
         tool=tool,  # type: ignore[arg-type]
-        tool_args={"character_id": "lyra_shadowstep", "note": "mail@example.com"},
+        tool_args={
+            "character_id": "lyra_shadowstep",
+            "note": "firstname.lastname@example.com",
+        },
         tool_context=tool_ctx,  # type: ignore[arg-type]
     )
     await plugin.after_tool_callback(
@@ -241,7 +244,7 @@ async def test_observability_plugin_emits_paired_json_logs_and_otel_spans() -> N
     assert "tool_outcome" in events
 
     intent_log = next(r for r in records if r["event"] == "tool_intent")
-    assert "mail@example.com" not in json.dumps(intent_log)
+    assert "firstname.lastname@example.com" not in json.dumps(intent_log)
     assert intent_log["trace_id"] is not None
 
     spans = exporter.get_finished_spans()
@@ -277,7 +280,7 @@ async def test_async_memory_plugin_runs_non_blocking_and_scrubs_pii() -> None:
                     role="user",
                     parts=[
                         types.Part.from_text(
-                            text="My phone is 555-019-2834; remember I love stealth quests."
+                            text="My phone is 111-111-1111; remember I love stealth quests."
                         )
                     ],
                 )
@@ -294,5 +297,5 @@ async def test_async_memory_plugin_runs_non_blocking_and_scrubs_pii() -> None:
     gate.set()
     await asyncio.gather(*list(plugin.pending_tasks))
     assert len(recorded_texts) == 1
-    assert "555-019-2834" not in recorded_texts[0]
+    assert "111-111-1111" not in recorded_texts[0]
     assert "stealth quests" in recorded_texts[0]
