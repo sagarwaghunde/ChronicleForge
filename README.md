@@ -1,6 +1,6 @@
 # ChronicleForge
 
-**ChronicleForge** is a synthetic, public-safe multi-agent Tabletop RPG Game Master and Lore Architect set in the fictional realm of *Elderglen*. Built with Python, Google's **Agent Development Kit (ADK)**, and **`agents-cli`**, it is engineered via Spec-Driven Development ([`.agents-cli-spec.md`](.agents-cli-spec.md) & [`.agent/specs/rubric-traceability.md`](.agent/specs/rubric-traceability.md)) to satisfy all **19 criteria (95/95 points)** of the AgentOps Code Review Matrix.
+**ChronicleForge** is a synthetic, public-safe multi-agent Tabletop RPG Game Master and Lore Architect set in the fictional realm of *Elderglen*. Built with Python, Google's **Agent Development Kit (ADK)**, and **`agents-cli`**, it is engineered via Spec-Driven Development ([`.agents-cli-spec.md`](.agents-cli-spec.md) & [`.agent/specs/rubric-traceability.md`](.agent/specs/rubric-traceability.md)) with production-grade AgentOps patterns.
 
 ---
 
@@ -68,12 +68,12 @@ Deploy to **Vertex AI Agent Runtime** with `agents-cli deploy`.
 
 ---
 
-## AgentOps Rubric Coverage (95 / 95)
+## Production AgentOps Capabilities
 
-| Category | Implemented Evidence |
+| Category | Implemented Architecture |
 |---|---|
-| **1. Tool & Interface Design (20/20)** | Specific verb-noun tools (`app/tools.py`), comprehensive docstrings, strict Pydantic v2 JSON schemas (`app/schemas.py`), structured `{status, data, recovery_hint}` guided error recovery. |
-| **2. Context & Memory (20/20)** | Formal *Elderglen* Campaign Constitution (`app/prompts.py`), ADK `EventsCompactionConfig` (`app/agent.py`), persistent SQLite/Firestore & SQLite FTS5/Vertex AI Search (`app/storage/`), non-blocking `asyncio.create_task` memory consolidation (`app/plugins/async_memory_plugin.py`) + `PreloadMemoryTool` & Memory Bank config (`app/app_utils/memory_config.py`). |
-| **3. Orchestration & Logic (20/20)** | Coordinator + 2 Specialists (`chronicle_coordinator`, `rules_referee_agent`, `narrative_architect_agent`), Flash vs. Pro model routing (`app/config.py`), runner-wide `SafetyAndCanonGuardrailPlugin` with session-poisoning defense & self-eval (`app/plugins/safety_plugin.py`), ADK `ToolContext.request_confirmation` HITL gates on `execute_character_permadeath` & `trigger_world_cataclysm`. |
-| **4. Observability & Tracing (20/20)** | Cloud Logging-compatible structured JSON logging (`app/observability/logging.py`), paired `tool_intent` / `tool_outcome` capture (`app/plugins/observability_plugin.py`), OpenTelemetry distributed spans (`app/observability/tracing.py`), active Cloud DLP / local regex+Luhn PII redaction (`app/security/pii_redactor.py`). |
-| **5. Infrastructure & CI/CD (15/15)** | Golden eval dataset & thresholds (`tests/eval/`), Terraform IaC (`deployment/terraform/single-project/chronicleforge_resources.tf` + `agents-cli`), GitHub Actions CI (`.github/workflows/pr_checks.yaml`), GCP Secret Manager (`app/security/secrets.py`). |
+| **1. Tool & Interface Design** | Specific verb-noun tools (`app/tools.py`), comprehensive docstrings, strict Pydantic v2 JSON schemas (`app/schemas.py`), structured `{status, data, recovery_hint}` guided error recovery. |
+| **2. Context & Memory** | Formal *Elderglen* Campaign Constitution (`app/prompts.py`), ADK `EventsCompactionConfig` (`app/agent.py`), persistent SQLite/Firestore & SQLite FTS5/Vertex AI Search (`app/storage/`), non-blocking `asyncio.create_task` memory consolidation (`app/plugins/async_memory_plugin.py`) + `PreloadMemoryTool` & Memory Bank config (`app/app_utils/memory_config.py`). |
+| **3. Orchestration & Logic** | Coordinator + 2 Specialists (`chronicle_coordinator`, `rules_referee_agent`, `narrative_architect_agent`), Flash vs. Pro model routing (`app/config.py`), runner-wide `SafetyAndCanonGuardrailPlugin` with session-poisoning defense & self-eval (`app/plugins/safety_plugin.py`), ADK `ToolContext.request_confirmation` HITL gates on `execute_character_permadeath` & `trigger_world_cataclysm`. |
+| **4. Observability & Tracing** | Cloud Logging-compatible structured JSON logging (`app/observability/logging.py`), paired `tool_intent` / `tool_outcome` capture (`app/plugins/observability_plugin.py`), OpenTelemetry distributed spans (`app/observability/tracing.py`), active Cloud DLP / local regex+Luhn PII redaction (`app/security/pii_redactor.py`). |
+| **5. Infrastructure & CI/CD** | Golden eval dataset & thresholds (`tests/eval/`), Terraform IaC (`deployment/terraform/single-project/chronicleforge_resources.tf` + `agents-cli`), GitHub Actions CI (`.github/workflows/pr_checks.yaml`), GCP Secret Manager (`app/security/secrets.py`). |
