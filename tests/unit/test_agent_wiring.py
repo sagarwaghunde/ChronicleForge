@@ -53,6 +53,7 @@ def test_multi_agent_topology_and_model_routing() -> None:
 
 def test_app_has_compaction_resumability_memory_and_plugins_wired() -> None:
     assert app.events_compaction_config is not None
+    assert app.context_cache_config is not None
     assert app.resumability_config is not None
     assert app.resumability_config.is_resumable is True
     assert any(isinstance(t, PreloadMemoryTool) for t in root_agent.tools)

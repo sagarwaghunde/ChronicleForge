@@ -26,6 +26,7 @@ Architecture (Option A):
 from __future__ import annotations
 
 from google.adk.agents import Agent
+from google.adk.agents.context_cache_config import ContextCacheConfig
 from google.adk.apps import App, ResumabilityConfig
 from google.adk.apps.app import EventsCompactionConfig
 from google.adk.apps.llm_event_summarizer import LlmEventSummarizer
@@ -133,11 +134,18 @@ runner_plugins = [
     AsyncMemoryConsolidationPlugin(),
 ]
 
+context_cache_config = ContextCacheConfig(
+    min_tokens=2048,
+    ttl_seconds=1800,
+    cache_intervals=10,
+)
+
 # App name MUST match the agent directory name ("app") for agents-cli eval & serving.
 app = App(
     name="app",
     root_agent=root_agent,
     plugins=runner_plugins,
     events_compaction_config=events_compaction_config,
+    context_cache_config=context_cache_config,
     resumability_config=ResumabilityConfig(is_resumable=True),
 )
